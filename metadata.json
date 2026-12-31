@@ -1,0 +1,6 @@
+{
+  "name": "PITCHLINE",
+  "description": "A 3D multiplayer football game with realistic Magnus-effect ball physics, articulated stadium action, and real-time online rooms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
