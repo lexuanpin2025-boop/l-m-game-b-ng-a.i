@@ -212,6 +212,8 @@ export class PitchlineEngine {
   private p2TouchMove = { x: 0, z: 0 };
   private p2TouchSprint = false;
   private p2ShootAim: { x: number; z: number } | null = null;
+  private autoSwitchCooldownP1 = 0;
+  private autoSwitchCooldownP2 = 0;
 
   constructor(
     container: HTMLDivElement,
@@ -513,13 +515,116 @@ export class PitchlineEngine {
     const current = team.find((p) => p.controllerId === 'local1');
     const next = team.find((p) => p.id !== current?.id);
     if (current && next) {
+      const prevName = next.name;
+      next.name = current.name;
+      current.name = prevName;
       current.isBot = true;
       current.controllerId = null;
       current.charge = 0;
       next.isBot = false;
       next.controllerId = 'local1';
-      next.name = 'Bạn';
+      this.autoSwitchCooldownP1 = 0.65;
       this.emitHud();
+    }
+  }
+
+  private autoSwitchClosestTeammate(
+    teamSide: 'home' | 'away',
+    controllerId: 'local1' | 'local2',
+    localCharge: number,
+  ): boolean {
+    const outfield = this.state.players.filter(
+      (p) => p.active && p.team === teamSide && p.role !== 'keeper',
+    );
+    if (outfield.length < 2) return false;
+
+    const current = outfield.find((p) => p.controllerId === controllerId);
+    const b = this.state.ball;
+
+    // Predict slightly ahead so control shifts crisply to the receiver on passes
+    const predX = b.x + b.vx * 0.14;
+    const predZ = b.z + b.vz * 0.14;
+
+    if (!current) {
+      let best = outfield[0];
+      let bestDist = Math.hypot(best.x - predX, best.z - predZ);
+      for (let i = 1; i < outfield.length; i++) {
+        const d = Math.hypot(outfield[i].x - predX, outfield[i].z - predZ);
+        if (d < bestDist) {
+          best = outfield[i];
+          bestDist = d;
+        }
+      }
+      best.isBot = false;
+      best.controllerId = controllerId;
+      return true;
+    }
+
+    // Never steal control while actively shooting, tackling, or dribbling right on the ball
+    if (current.charge > 0.05 || localCharge > 0.05 || current.tackleTimer > 0) return false;
+    const currentRawDist = Math.hypot(current.x - b.x, current.z - b.z);
+    if (currentRawDist < 1.15) return false;
+
+    const currentPredDist = Math.hypot(current.x - predX, current.z - predZ);
+    const ballSpeed = Math.hypot(b.vx, b.vz);
+
+    let best = current;
+    let bestPredDist = currentPredDist;
+    let ballMovingTowardBest = false;
+
+    for (const p of outfield) {
+      if (p.id === current.id) continue;
+      // Only consider AI-controlled teammates (never steal another human's slot)
+      if (p.controllerId && p.controllerId !== controllerId) continue;
+      const d = Math.hypot(p.x - predX, p.z - predZ);
+      if (d < bestPredDist) {
+        bestPredDist = d;
+        best = p;
+        if (ballSpeed > 2.0) {
+          const toX = p.x - b.x;
+          const toZ = p.z - b.z;
+          const toLen = Math.hypot(toX, toZ) || 1;
+          ballMovingTowardBest = (b.vx * toX + b.vz * toZ) / (ballSpeed * toLen) > 0.55;
+        } else {
+          ballMovingTowardBest = false;
+        }
+      }
+    }
+
+    if (best.id === current.id) return false;
+
+    // Hysteresis prevents jitter when two teammates are equidistant, while keeping passes instant
+    const margin = ballMovingTowardBest ? 0.45 : 1.05;
+    if (bestPredDist >= currentPredDist - margin) return false;
+
+    const swappedName = best.name;
+    best.name = current.name;
+    current.name = swappedName;
+    current.isBot = true;
+    current.controllerId = null;
+    current.charge = 0;
+    best.isBot = false;
+    best.controllerId = controllerId;
+    return true;
+  }
+
+  private updateAutoSwitch(dt: number): void {
+    this.autoSwitchCooldownP1 = Math.max(0, this.autoSwitchCooldownP1 - dt);
+    this.autoSwitchCooldownP2 = Math.max(0, this.autoSwitchCooldownP2 - dt);
+
+    if (this.state.format === '1v1') return;
+    if (this.state.phase !== 'playing') return;
+    if (this.mode !== 'ai' && this.mode !== 'practice' && this.mode !== 'local2p') return;
+
+    if (this.autoSwitchCooldownP1 <= 0) {
+      if (this.autoSwitchClosestTeammate('home', 'local1', this.p1ChargeLocal)) {
+        this.autoSwitchCooldownP1 = 0.26;
+      }
+    }
+    if (this.mode === 'local2p' && this.autoSwitchCooldownP2 <= 0) {
+      if (this.autoSwitchClosestTeammate('away', 'local2', this.p2ChargeLocal)) {
+        this.autoSwitchCooldownP2 = 0.26;
+      }
     }
   }
 
@@ -558,6 +663,8 @@ export class PitchlineEngine {
     }
     this.shakeIntensity = 0;
     this.hitstopTimer = 0;
+    this.autoSwitchCooldownP1 = 0;
+    this.autoSwitchCooldownP2 = 0;
     this.stadium.crowdCheer = 0;
     if (mode !== 'attract') {
       this.audio.playEvent({ type: 'whistle', x: 0, y: 1, z: 0, intensity: 0.75 });
@@ -569,6 +676,8 @@ export class PitchlineEngine {
     if (this.mode === 'online') return;
     resetMatch(this.state);
     this.paused = false;
+    this.autoSwitchCooldownP1 = 0;
+    this.autoSwitchCooldownP2 = 0;
     this.stadium.crowdCheer = 0;
     this.audio.playEvent({ type: 'whistle', x: 0, y: 1, z: 0, intensity: 0.75 });
     this.emitHud();
@@ -1350,6 +1459,7 @@ export class PitchlineEngine {
           } else {
             humanInputs.local1 = emptyInput();
           }
+          this.updateAutoSwitch(FIXED_DT);
           const events = stepMatchSimulation(this.state, humanInputs, FIXED_DT);
           if (events.length > 0) {
             this.receiveEvents(events);

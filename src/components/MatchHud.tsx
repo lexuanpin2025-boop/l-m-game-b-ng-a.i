@@ -443,7 +443,7 @@ export function MatchHud({
                     <span className="text-slate-600">·</span>
                     <span className="inline-flex items-center gap-1"><Kbd>E</Kbd> Chuyền</span>
                     <span className="text-slate-600">·</span>
-                    <span className="inline-flex items-center gap-1"><Kbd>Q</Kbd> Đổi người</span>
+                    <span className="text-amber-300/90">Tự đổi người gần bóng</span>
                   </>
                 )}
                 <span className="text-slate-600">·</span>

@@ -303,7 +303,7 @@ export function MobileControls({
 }: MobileControlsProps) {
   const vp = useViewportShape();
   const showPassButton = !isShootout && format !== '1v1';
-  const showSwitchButton = !isShootout && format !== '1v1' && mode !== 'local2p';
+  const showSwitchButton = false;
 
   // Responsive pad sizing tuned for both narrow portrait & short landscape phones
   const padSize = vp.isShortLandscape
