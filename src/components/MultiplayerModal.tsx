@@ -103,10 +103,18 @@ export function MultiplayerModal({
   const outfieldPerTeam = room?.format === '1v1' ? 1 : 2;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/65 p-4 pointer-events-auto">
-      <div className="w-full max-w-xl max-h-[90dvh] flex flex-col rounded-xl border border-white/15 bg-[#0e1622] text-slate-100 shadow-2xl overflow-hidden">
+    <div
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/65 pointer-events-auto"
+      style={{
+        paddingTop: 'max(0.5rem, env(safe-area-inset-top))',
+        paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
+        paddingLeft: 'max(0.5rem, env(safe-area-inset-left))',
+        paddingRight: 'max(0.5rem, env(safe-area-inset-right))',
+      }}
+    >
+      <div className="modal-short-scroll w-full max-w-xl max-h-[92dvh] flex flex-col rounded-xl border border-white/15 bg-[#0e1622] text-slate-100 shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 shrink-0">
+        <div className="modal-short-pad flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-white/10 shrink-0">
           <div>
             <h2 className="font-display text-2xl font-bold tracking-wide text-white">
               {room ? `Phòng ${room.code}` : 'Chơi trực tuyến'}
@@ -125,7 +133,7 @@ export function MultiplayerModal({
           </button>
         </div>
 
-        <div className="p-4 sm:p-6 space-y-5 overflow-y-auto allow-touch-scroll">
+        <div className="p-3.5 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto allow-touch-scroll">
           {error && (
             <div className="rounded-lg border border-red-400/35 bg-red-950/60 px-4 py-2.5 text-sm text-red-200">
               {error}
@@ -313,7 +321,7 @@ export function MultiplayerModal({
               </div>
 
               {/* Teams Roster */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 sm:gap-4">
                 <div className="rounded-lg border border-red-500/30 bg-red-950/20 p-3.5 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-display text-lg font-bold text-red-400 tabular-nums">

@@ -1168,52 +1168,77 @@ export class PitchlineEngine {
 
     const { halfLength } = getPitchDims(this.state.format);
     const isSmall = this.state.format === '1v1';
+    const aspect = this.camera.aspect || 1.6;
+    const isPortrait = aspect < 1.0;
+    const isUltraPortrait = aspect < 0.65;
+    const isShortLandscape = !isPortrait && this.renderer.domElement.clientHeight < 520;
 
     if (this.mode === 'attract') {
       // Sweeping cinematic live stadium broadcast pan for Title Screen
       const a = this.elapsed * 0.14;
-      desiredPos.set(Math.sin(a) * 18 + b.x * 0.25, 13.5 + Math.cos(a * 0.7) * 2.2, 26 + Math.cos(a) * 5);
+      const distBoost = isPortrait ? 1.28 : 1.0;
+      desiredPos.set(
+        Math.sin(a) * (isPortrait ? 14 : 18) + b.x * 0.25,
+        (13.5 + Math.cos(a * 0.7) * 2.2) * (isPortrait ? 1.18 : 1.0),
+        (26 + Math.cos(a) * 5) * distBoost,
+      );
       desiredTarget.set(b.x * 0.45, 1.0, b.z * 0.35);
-      targetFov = 42;
+      targetFov = isPortrait ? 54 : 42;
     } else if (this.state.phase === 'shootout') {
       // Stable centered behind-the-penalty-spot angle so Left/Right aiming feels rock solid!
       const { spotX } = getPenaltyPositions(this.state.format);
-      desiredPos.set(spotX - (isSmall ? 6.8 : 7.8), isSmall ? 3.6 : 4.0, 0);
-      desiredTarget.set(halfLength, 1.25, 0);
-      targetFov = this.camera.aspect < 1.0 ? 58 : 44;
+      desiredPos.set(
+        spotX - (isSmall ? 6.8 : 7.8) - (isPortrait ? 1.3 : 0),
+        (isSmall ? 3.6 : 4.0) + (isPortrait ? 0.5 : 0),
+        0,
+      );
+      desiredTarget.set(halfLength, isPortrait ? 1.05 : 1.25, 0);
+      targetFov = isUltraPortrait ? 66 : isPortrait ? 60 : isShortLandscape ? 46 : 44;
     } else if (this.cameraPreset === 'pro') {
       // Dramatic low-angle over-the-shoulder chase behind active player
       const myP =
         this.state.players.find((p) => p.controllerId === this.localClientId) ?? this.state.players[0];
       const attackDir = myP.team === 'home' ? 1 : -1;
-      desiredPos.set(myP.x - attackDir * (isSmall ? 8.2 : 11.5), isSmall ? 4.6 : 6.2, myP.z * 0.72 + 2.0);
+      desiredPos.set(
+        myP.x - attackDir * (isSmall ? 8.2 : 11.5) * (isPortrait ? 1.18 : 1.0),
+        (isSmall ? 4.6 : 6.2) * (isPortrait ? 1.22 : 1.0),
+        myP.z * 0.72 + (isPortrait ? 1.0 : 2.0),
+      );
       desiredTarget.set(myP.x + attackDir * (isSmall ? 4.5 : 5.2) + b.x * 0.3, 1.1, b.z * 0.6);
-      targetFov = 50 + Math.min(8, Math.hypot(b.vx, b.vz) * 0.16);
+      targetFov = (isPortrait ? 60 : 50) + Math.min(8, Math.hypot(b.vx, b.vz) * 0.16);
     } else if (this.cameraPreset === 'tactical') {
       // High panoramic tactical view
-      desiredPos.set(b.x * 0.3, isSmall ? 18 : 29, isSmall ? 14 : 24);
+      desiredPos.set(
+        b.x * 0.3,
+        (isSmall ? 18 : 29) * (isPortrait ? 1.32 : 1.0),
+        (isSmall ? 14 : 24) * (isPortrait ? 1.25 : 1.0),
+      );
       desiredTarget.set(b.x * 0.35, 0.2, b.z * 0.25);
-      targetFov = 40;
+      targetFov = isUltraPortrait ? 58 : isPortrait ? 52 : 40;
     } else {
-      // Classic TV Broadcast sideline camera (auto-adapts for portrait phones & compact 1v1 arena!)
+      // Classic TV Broadcast sideline camera (auto-adapts for portrait & short landscape phones!)
       const edgeFactor = Math.abs(b.x) / halfLength;
-      const aspect = this.camera.aspect || 1.6;
-      const portraitBoost = aspect < 1.15 ? Math.min(1.55, 1.15 / Math.max(0.55, aspect)) : 1.0;
+      const portraitBoost = aspect < 1.15 ? Math.min(1.85, 1.18 / Math.max(0.46, aspect)) : 1.0;
+      const landscapePad = isShortLandscape ? 1.08 : 1.0;
       const camScale = isSmall ? 0.62 : 1.0;
       desiredPos.set(
-        b.x * (aspect < 1.0 ? 0.72 : 0.52),
-        (16.5 - edgeFactor * 1.4) * camScale * (1 + (portraitBoost - 1) * 0.45),
-        (27.5 + edgeFactor * 1.5) * camScale * (1 + (portraitBoost - 1) * 0.52),
+        b.x * (isPortrait ? 0.76 : 0.52),
+        (16.5 - edgeFactor * 1.4) * camScale * (1 + (portraitBoost - 1) * 0.42) * landscapePad,
+        (27.5 + edgeFactor * 1.5) * camScale * (1 + (portraitBoost - 1) * 0.55) * landscapePad,
       );
-      desiredTarget.set(b.x * (aspect < 1.0 ? 0.8 : 0.62), 0.6, b.z * 0.38);
+      // Offset target slightly lower (closer to bottom touchline) on portrait so touch pad doesn't hide play
+      desiredTarget.set(
+        b.x * (isPortrait ? 0.82 : 0.62),
+        isPortrait ? 0.2 : 0.6,
+        b.z * 0.38 + (isPortrait ? 1.3 : 0),
+      );
       targetFov =
-        (aspect < 1.0 ? 52 : 42) + Math.min(6, Math.hypot(b.vx, b.vz) * 0.14);
+        (isUltraPortrait ? 58 : isPortrait ? 53 : 42) + Math.min(6, Math.hypot(b.vx, b.vz) * 0.14);
     }
 
-    // Ensure Pro & Tactical cams also stay readable on narrow portrait screens
-    if (this.mode !== 'attract' && this.cameraPreset !== 'broadcast' && this.camera.aspect < 1.0) {
-      targetFov = Math.min(68, targetFov + 10);
-      desiredPos.y *= 1.15;
+    // Ensure Pro & Tactical cams stay readable on narrow portrait screens
+    if (this.mode !== 'attract' && this.cameraPreset !== 'broadcast' && isPortrait) {
+      targetFov = Math.min(70, targetFov + 4);
     }
 
     this.camPos.x = THREE.MathUtils.damp(this.camPos.x, desiredPos.x, 4.6, dt);

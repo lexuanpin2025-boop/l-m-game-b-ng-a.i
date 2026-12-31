@@ -111,7 +111,11 @@ export default function App() {
   const [playerName, setPlayerName] = useState<string>(() => readPref('pl_name', 'Striker'));
   const [isTouch, setIsTouch] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
-    return window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 768;
+    return (
+      window.matchMedia?.('(pointer: coarse)').matches ||
+      window.innerWidth < 768 ||
+      window.innerHeight < 520
+    );
   });
 
   // Multiplayer state
@@ -187,7 +191,11 @@ export default function App() {
   // Re-evaluate touch/narrow-screen mode on resize or rotation
   useEffect(() => {
     const checkTouch = () => {
-      setIsTouch(window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 768);
+      setIsTouch(
+        window.matchMedia?.('(pointer: coarse)').matches ||
+          window.innerWidth < 768 ||
+          window.innerHeight < 520,
+      );
     };
     window.addEventListener('resize', checkTouch);
     window.addEventListener('orientationchange', checkTouch);
@@ -413,17 +421,70 @@ export default function App() {
 
       {/* Title Screen over live attract-mode stadium */}
       {screen === 'title' && (
-        <div className="fixed inset-0 z-20 flex flex-col justify-between bg-gradient-to-r from-[#070d15]/88 via-[#070d15]/50 to-transparent p-5 sm:p-10 lg:p-12 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto allow-touch-scroll pointer-events-none">
-          <div className="pt-1 sm:pt-8 max-w-md pointer-events-auto">
-            <div className="max-w-[230px] sm:max-w-[340px]">
-              <TitleLockup />
+        <div
+          className="title-shell fixed inset-0 z-20 bg-gradient-to-b sm:bg-gradient-to-r from-[#070d15]/84 via-[#070d15]/48 to-[#070d15]/78 sm:to-transparent overflow-y-auto allow-touch-scroll pointer-events-none"
+          style={{
+            paddingTop: 'max(1rem, env(safe-area-inset-top))',
+            paddingBottom: 'max(0.85rem, env(safe-area-inset-bottom))',
+            paddingLeft: 'max(1.1rem, env(safe-area-inset-left))',
+            paddingRight: 'max(1.1rem, env(safe-area-inset-right))',
+          }}
+        >
+          <div className="title-main sm:pt-6 lg:pt-10 max-w-md lg:max-w-lg pointer-events-auto">
+            <div>
+              <div className="max-w-[210px] sm:max-w-[320px] mx-auto sm:mx-0">
+                <TitleLockup />
+              </div>
+              <p className="title-hero-copy mt-2 sm:mt-3.5 text-xs sm:text-base text-slate-200/90 max-w-xs leading-relaxed mx-auto sm:mx-0">
+                Vật lý xoáy Magnus chân thực, đá luân lưu, giải đấu và phòng chơi trực tuyến.
+              </p>
+
+              {/* Quiet format & AI difficulty selectors */}
+              <div className="title-selectors mt-3.5 sm:mt-5 space-y-1.5 text-xs text-slate-300">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-slate-400 w-16 text-left">Thể thức</span>
+                  <div className="flex items-center gap-1">
+                    {([
+                      { id: '1v1', label: '1v1 + TM' },
+                      { id: '2v2', label: '2v2 + TM' },
+                    ] as const).map((f) => (
+                      <button
+                        key={f.id}
+                        onClick={() => setMatchFormat(f.id)}
+                        className={`px-2 py-1 rounded transition-colors ${
+                          matchFormat === f.id ? 'bg-amber-500/25 text-amber-300 font-semibold border border-amber-400/40' : 'text-slate-400 hover:text-white border border-transparent'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="text-slate-400 w-16 text-left">Độ khó</span>
+                  <div className="flex items-center gap-1">
+                    {([
+                      { id: 'casual', label: 'Dễ' },
+                      { id: 'pro', label: 'Vừa' },
+                      { id: 'elite', label: 'Khó' },
+                    ] as const).map((d) => (
+                      <button
+                        key={d.id}
+                        onClick={() => setDifficulty(d.id)}
+                        className={`px-2 py-1 rounded transition-colors ${
+                          difficulty === d.id ? 'bg-white/20 text-white font-semibold' : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {d.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
-            <p className="mt-2 sm:mt-4 text-xs sm:text-base text-slate-200/90 max-w-xs leading-relaxed">
-              Vật lý xoáy Magnus chân thực, đá luân lưu, giải đấu loại trực tiếp và phòng chơi trực tuyến.
-            </p>
 
             {/* Primary & Mode CTAs */}
-            <div className="mt-6 flex flex-col gap-2.5 max-w-[290px]">
+            <div className="title-cta-stack mt-5 sm:mt-6 flex flex-col gap-2.5 max-w-[300px]">
               <button
                 onClick={() => startLocal('ai', matchFormat)}
                 className="flex items-center justify-center gap-2 rounded-lg bg-amber-500 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shadow-lg"
@@ -444,12 +505,14 @@ export default function App() {
                 onClick={() => setShowCupModal(true)}
                 className="flex items-center justify-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/12 px-5 py-2.5 text-sm font-semibold text-amber-200 hover:bg-amber-500/20 hover:text-white transition-colors whitespace-nowrap"
               >
-                <Trophy className="w-4 h-4 text-amber-400" />
-                {tournament
-                  ? `Giải đấu · ${tournament.name}`
-                  : savedTournaments.length > 0
-                    ? `Giải đấu (${savedTournaments.length} đã lưu)`
-                    : 'Tạo giải đấu'}
+                <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
+                <span className="truncate">
+                  {tournament
+                    ? `Giải đấu · ${tournament.name}`
+                    : savedTournaments.length > 0
+                      ? `Giải đấu (${savedTournaments.length} đã lưu)`
+                      : 'Tạo giải đấu'}
+                </span>
               </button>
 
               <div className="grid grid-cols-2 gap-2">
@@ -468,55 +531,12 @@ export default function App() {
                 </button>
               </div>
             </div>
-
-            {/* Quiet format & AI difficulty selectors */}
-            <div className="mt-4 space-y-2 text-xs text-slate-300">
-              <div className="flex items-center gap-3">
-                <span className="text-slate-400 w-16">Thể thức</span>
-                <div className="flex items-center gap-1">
-                  {([
-                    { id: '1v1', label: '1v1 + TM' },
-                    { id: '2v2', label: '2v2 + TM' },
-                  ] as const).map((f) => (
-                    <button
-                      key={f.id}
-                      onClick={() => setMatchFormat(f.id)}
-                      className={`px-2 py-1 rounded transition-colors ${
-                        matchFormat === f.id ? 'bg-amber-500/25 text-amber-300 font-semibold border border-amber-400/40' : 'text-slate-400 hover:text-white border border-transparent'
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-slate-400 w-16">Độ khó</span>
-                <div className="flex items-center gap-1">
-                  {([
-                    { id: 'casual', label: 'Dễ' },
-                    { id: 'pro', label: 'Vừa' },
-                    { id: 'elite', label: 'Khó' },
-                  ] as const).map((d) => (
-                    <button
-                      key={d.id}
-                      onClick={() => setDifficulty(d.id)}
-                      className={`px-2 py-1 rounded transition-colors ${
-                        difficulty === d.id ? 'bg-white/20 text-white font-semibold' : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      {d.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Flat bottom control hint line */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 text-xs text-slate-300/85">
+          <div className="title-bottom-bar flex flex-wrap items-center justify-center sm:justify-between gap-2 sm:gap-3 pt-3 text-[11px] sm:text-xs text-slate-300/85">
             {isTouch ? (
-              <span>Kéo nút tròn để di chuyển · Thả gần bóng hoặc chạm để sút</span>
+              <span className="text-center">Kéo nút tròn để di chuyển · Chạm hoặc thả khi có bóng để sút</span>
             ) : (
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span>
@@ -606,9 +626,9 @@ export default function App() {
 
       {/* Pause Modal */}
       {screen === 'playing' && paused && hud.phase !== 'fulltime' && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-sm rounded-xl border border-white/15 bg-[#0e1622] p-5 sm:p-6 text-center shadow-2xl space-y-4">
-            <h2 className="font-display text-3xl font-extrabold tracking-wider text-white">Tạm dừng</h2>
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-3">
+          <div className="modal-short-scroll modal-short-pad w-full max-w-sm max-h-[92dvh] overflow-y-auto allow-touch-scroll rounded-xl border border-white/15 bg-[#0e1622] p-4 sm:p-6 text-center shadow-2xl space-y-3 sm:space-y-4">
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-wider text-white">Tạm dừng</h2>
             <p className="text-xs text-slate-400">
               {hud.mode === 'online'
                 ? 'Trận đấu trực tuyến vẫn tiếp tục khi tạm dừng.'
@@ -690,9 +710,10 @@ export default function App() {
 
       {/* Full-Time Results Modal */}
       {screen === 'playing' && hud.phase === 'fulltime' && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md rounded-xl border border-white/15 bg-[#0e1622] overflow-hidden shadow-2xl">
-            <div className="px-6 py-5 text-center border-b border-white/10 bg-[#080d14]">
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-3">
+          <div className="modal-short-scroll w-full max-w-md max-h-[94dvh] flex flex-col rounded-xl border border-white/15 bg-[#0e1622] overflow-hidden shadow-2xl">
+            <div className="overflow-y-auto allow-touch-scroll flex-1">
+            <div className="modal-short-pad px-4 sm:px-6 py-4 sm:py-5 text-center border-b border-white/10 bg-[#080d14]">
               <div className="text-xs font-medium text-amber-400 tracking-wide">
                 {activeRoundLabel ? `${activeRoundLabel} · Hết giờ` : 'Hết giờ'}
               </div>
@@ -759,7 +780,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="p-6 space-y-2.5 text-sm tabular-nums">
+            <div className="modal-short-pad p-4 sm:p-6 space-y-2 sm:space-y-2.5 text-sm tabular-nums">
               {[
                 { label: 'Cú sút', h: hud.stats.homeShots, a: hud.stats.awayShots },
                 { label: 'Trúng đích', h: hud.stats.homeOnTarget, a: hud.stats.awayOnTarget },
@@ -804,6 +825,7 @@ export default function App() {
                   Trang chủ
                 </button>
               </div>
+            </div>
             </div>
           </div>
         </div>

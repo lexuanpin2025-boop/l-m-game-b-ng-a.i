@@ -9,8 +9,8 @@ html,
 body,
 #root {
   width: 100%;
-  height: 100dvh;
   height: 100%;
+  height: 100dvh;
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -38,6 +38,92 @@ body,
 .allow-touch-scroll {
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
+}
+
+/* Title screen adapts cleanly into a 2-column compact layout on short landscape phones */
+.title-shell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.title-main {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .title-shell {
+    padding-top: max(0.65rem, env(safe-area-inset-top));
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+
+  .title-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 310px);
+    align-items: center;
+    gap: 1.25rem;
+    max-width: 780px;
+    width: 100%;
+    margin: auto 0;
+  }
+
+  .title-hero-copy {
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+  }
+
+  .title-cta-stack {
+    margin-top: 0 !important;
+    max-width: none !important;
+    gap: 0.45rem !important;
+  }
+
+  .title-cta-stack button {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  .title-bottom-bar {
+    padding-top: 0.45rem !important;
+    font-size: 11px !important;
+  }
+
+  .hud-compact-hide {
+    display: none !important;
+  }
+
+  .modal-short-scroll {
+    max-height: 94dvh !important;
+  }
+
+  .modal-short-pad {
+    padding-top: 0.7rem !important;
+    padding-bottom: 0.7rem !important;
+  }
+}
+
+/* Portrait phones: center hero stack cleanly with comfortable thumb width */
+@media (max-width: 639px) and (orientation: portrait) {
+  .title-main {
+    align-items: center;
+    text-align: center;
+    margin: auto 0;
+    width: 100%;
+  }
+
+  .title-cta-stack {
+    max-width: 320px !important;
+    width: 100%;
+  }
+
+  .title-selectors {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

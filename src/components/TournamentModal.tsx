@@ -454,10 +454,18 @@ export function TournamentModal({
       : 2;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-2.5 sm:p-5 pointer-events-auto">
-      <div className="w-full max-w-5xl max-h-[92dvh] flex flex-col rounded-xl border border-white/15 bg-[#0e1622] text-slate-100 shadow-2xl overflow-hidden">
+    <div
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 pointer-events-auto"
+      style={{
+        paddingTop: 'max(0.5rem, env(safe-area-inset-top))',
+        paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
+        paddingLeft: 'max(0.5rem, env(safe-area-inset-left))',
+        paddingRight: 'max(0.5rem, env(safe-area-inset-right))',
+      }}
+    >
+      <div className="modal-short-scroll w-full max-w-5xl max-h-[92dvh] flex flex-col rounded-xl border border-white/15 bg-[#0e1622] text-slate-100 shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-white/10 shrink-0">
+        <div className="modal-short-pad flex items-center justify-between px-3.5 sm:px-6 py-2.5 sm:py-3.5 border-b border-white/10 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <Trophy
               className="w-5 h-5 shrink-0"
@@ -485,7 +493,7 @@ export function TournamentModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto allow-touch-scroll p-4 sm:p-6">
+        <div className="flex-1 overflow-y-auto allow-touch-scroll p-3 sm:p-6">
           {!tournament ? (
             /* Competition Selection & Saved Tournaments Hub */
             <div className="space-y-4">

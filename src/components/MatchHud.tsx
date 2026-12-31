@@ -118,10 +118,17 @@ export function MatchHud({
   return (
     <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between">
       {/* Top Broadcast Scorebug Bar */}
-      <div className="flex flex-col gap-1.5 px-3 pt-[max(0.65rem,env(safe-area-inset-top))] sm:px-6">
-        <div className="flex items-start justify-between">
+      <div
+        className="flex flex-col gap-1 sm:gap-1.5"
+        style={{
+          paddingTop: 'max(0.45rem, env(safe-area-inset-top))',
+          paddingLeft: 'max(0.5rem, env(safe-area-inset-left))',
+          paddingRight: 'max(0.5rem, env(safe-area-inset-right))',
+        }}
+      >
+        <div className="flex items-start justify-between gap-1.5">
           {/* Top-left quiet format & room info */}
-          <div className="hidden sm:flex items-center gap-2 text-xs text-slate-200/90 font-medium tabular-nums min-w-[140px]">
+          <div className="hidden sm:flex items-center gap-2 text-xs text-slate-200/90 font-medium tabular-nums min-w-[120px] hud-compact-hide">
             <span className="rounded bg-[#0d1520]/85 border border-white/12 px-2.5 py-1 whitespace-nowrap">
               {roomCode
                 ? `${hud.format} · ${roomCode} · ${pingMs > 0 ? `${pingMs} ms` : 'Trực tiếp'}`
@@ -134,21 +141,21 @@ export function MatchHud({
           </div>
 
           {/* Center TV Scorebug */}
-          <div className="mx-auto flex items-center rounded-md border border-white/15 bg-[#0c141f]/90 shadow-lg overflow-hidden">
-            <div className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-red-700/90">
-              {homeBadge && <TeamBadge {...homeBadge} size={18} />}
-              <span className="font-display text-xs sm:text-sm font-bold tracking-wider text-white">{homeLabel}</span>
+          <div className="mx-auto flex items-center rounded-md border border-white/15 bg-[#0c141f]/90 shadow-lg overflow-hidden max-w-full">
+            <div className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1.5 bg-red-700/90">
+              {homeBadge && <TeamBadge {...homeBadge} size={16} />}
+              <span className="font-display text-[11px] sm:text-sm font-bold tracking-wider text-white truncate max-w-[44px] sm:max-w-none">{homeLabel}</span>
             </div>
-            <div className="flex items-center gap-2 px-3 sm:px-4 py-0.5 sm:py-1 font-display text-xl sm:text-2xl font-extrabold text-white tabular-nums tracking-tight">
+            <div className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-0.5 sm:py-1 font-display text-lg sm:text-2xl font-extrabold text-white tabular-nums tracking-tight leading-none">
               <span>{hud.homeScore}</span>
-              <span className="text-slate-500 text-base sm:text-lg">:</span>
+              <span className="text-slate-500 text-sm sm:text-lg">:</span>
               <span>{hud.awayScore}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-blue-700/90">
-              <span className="font-display text-xs sm:text-sm font-bold tracking-wider text-white">{awayLabel}</span>
-              {awayBadge && <TeamBadge {...awayBadge} size={18} />}
+            <div className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1.5 bg-blue-700/90">
+              <span className="font-display text-[11px] sm:text-sm font-bold tracking-wider text-white truncate max-w-[44px] sm:max-w-none">{awayLabel}</span>
+              {awayBadge && <TeamBadge {...awayBadge} size={16} />}
             </div>
-            <div className="px-2.5 sm:px-3.5 py-1 sm:py-1.5 border-l border-white/12 font-display text-base sm:text-lg font-bold text-amber-400 tabular-nums">
+            <div className="px-2 sm:px-3.5 py-0.5 sm:py-1.5 border-l border-white/12 font-display text-sm sm:text-lg font-bold text-amber-400 tabular-nums leading-none">
               {hud.phase === 'shootout'
                 ? 'PEN'
                 : hud.mode === 'practice'
@@ -158,7 +165,7 @@ export function MatchHud({
           </div>
 
           {/* Top-right compact icon controls */}
-          <div className="flex items-center gap-1.5 pointer-events-auto sm:min-w-[140px] justify-end">
+          <div className="flex items-center gap-1 sm:gap-1.5 pointer-events-auto sm:min-w-[120px] justify-end shrink-0">
             {!isTouch && (
               <button
                 type="button"
@@ -203,28 +210,28 @@ export function MatchHud({
 
         {/* Broadcast Penalty Shootout Tracker */}
         {hud.phase === 'shootout' && so && (
-          <div className="mx-auto flex flex-col items-center gap-1 rounded-md border border-amber-400/35 bg-[#0c141f]/92 px-4 py-2 shadow-xl">
-            <div className="flex items-center gap-4 text-[11px] font-bold tracking-wider uppercase text-amber-400">
+          <div className="mx-auto flex flex-col items-center gap-0.5 rounded-md border border-amber-400/35 bg-[#0c141f]/92 px-2.5 sm:px-4 py-1 sm:py-2 shadow-xl max-w-full">
+            <div className="flex items-center gap-2.5 sm:gap-4 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-amber-400">
               <span>Đá luân lưu</span>
               <span className="text-slate-400 tabular-nums">
                 {so.round > 5 ? 'Đột ngột' : `Lượt ${so.round}/5`}
               </span>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold text-red-400">{homeLabel}</span>
+            <div className="flex items-center gap-2 sm:gap-4">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="text-[10px] sm:text-[11px] font-bold text-red-400">{homeLabel}</span>
                 <PenaltyDots kicks={so.homeKicks} />
-                <span className="font-mono text-sm font-bold text-white tabular-nums">{so.homeScore}</span>
+                <span className="font-mono text-xs sm:text-sm font-bold text-white tabular-nums">{so.homeScore}</span>
               </div>
               <span className="text-slate-600">–</span>
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-sm font-bold text-white tabular-nums">{so.awayScore}</span>
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="font-mono text-xs sm:text-sm font-bold text-white tabular-nums">{so.awayScore}</span>
                 <PenaltyDots kicks={so.awayKicks} />
-                <span className="text-[11px] font-bold text-blue-400">{awayLabel}</span>
+                <span className="text-[10px] sm:text-[11px] font-bold text-blue-400">{awayLabel}</span>
               </div>
             </div>
             {so.round > 5 && (
-              <div className="text-[10px] font-semibold text-amber-300/90">
+              <div className="text-[9px] sm:text-[10px] font-semibold text-amber-300/90 text-center">
                 Mỗi đội sút 1 lượt — đội nào hơn điểm sẽ thắng ngay
               </div>
             )}
@@ -326,7 +333,7 @@ export function MatchHud({
         )}
 
         {hud.phase === 'shootout' && so && so.subPhase === 'aim' && (
-          <div className="mb-auto mt-3 rounded bg-[#0c141f]/86 border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-slate-100 shadow-lg">
+          <div className="mb-auto mt-1.5 sm:mt-3 rounded bg-[#0c141f]/86 border border-white/15 px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-slate-100 shadow-lg text-center max-w-[92vw]">
             {is2p
               ? so.kickingTeam === 'home'
                 ? `${homeLabel} (P1) sút · ${awayLabel} (P2) cản`
@@ -334,24 +341,24 @@ export function MatchHud({
               : so.kickingTeam === 'home'
                 ? 'Lượt bạn sút — Chỉnh mục tiêu & sút'
                 : 'Lượt bạn cản — Di chuyển Trái/Phải'}
-            <span className="text-amber-300 font-mono ml-2 tabular-nums">{Math.ceil(so.timer)}s</span>
+            <span className="text-amber-300 font-mono ml-1.5 tabular-nums">{Math.ceil(so.timer)}s</span>
           </div>
         )}
 
         {hud.phase === 'goal' && hud.lastGoal && (
-          <div className="mb-20 sm:mt-auto sm:mb-8 flex items-stretch rounded-md border border-white/15 bg-[#0c141f]/94 shadow-2xl overflow-hidden">
+          <div className="mb-16 sm:mt-auto sm:mb-8 flex items-stretch rounded-md border border-white/15 bg-[#0c141f]/94 shadow-2xl overflow-hidden max-w-[92vw]">
             <div
-              className={`px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-center font-display text-2xl sm:text-3xl font-extrabold tracking-wider text-white ${
+              className={`px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-center font-display text-xl sm:text-3xl font-extrabold tracking-wider text-white ${
                 hud.lastGoal.team === 'home' ? 'bg-red-600' : 'bg-blue-600'
               }`}
             >
               VÀO
             </div>
-            <div className="px-4 sm:px-5 py-2 sm:py-2.5 flex flex-col justify-center">
-              <div className="font-display text-xl sm:text-2xl font-bold text-white leading-tight">
+            <div className="px-3 sm:px-5 py-1.5 sm:py-2.5 flex flex-col justify-center min-w-0">
+              <div className="font-display text-lg sm:text-2xl font-bold text-white leading-tight truncate">
                 #{hud.lastGoal.scorerNumber} {hud.lastGoal.scorerName}
               </div>
-              <div className="text-xs text-amber-400 font-medium tabular-nums mt-0.5">
+              <div className="text-[11px] sm:text-xs text-amber-400 font-medium tabular-nums mt-0.5">
                 {hud.lastGoal.speedKmh} km/h · xoáy {hud.lastGoal.curlDeg}°
               </div>
             </div>
